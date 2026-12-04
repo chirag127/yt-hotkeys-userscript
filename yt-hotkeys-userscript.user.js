@@ -1,17 +1,18 @@
 // ==UserScript==
 // @name         YT Hotkeys
 // @namespace    https://github.com/chirag127
-// @version      3.1.1
-// @description  Six rebindable YouTube shortcuts. One "Settings…" menu entry opens a popup. The only script in the collection that binds a keydown listener.
+// @version      3.2.0
+// @description  Six rebindable YouTube reaction and navigation shortcuts, with a legacy shortcut preset and one Settings menu.
 // @author       chirag127
 // @license      MIT
 // @match        https://www.youtube.com/*
+// @match        https://m.youtube.com/*
 // @icon         https://www.youtube.com/favicon.ico
 // @homepageURL  https://github.com/chirag127/yt-hotkeys-userscript
-// @supportURL   https://github.com/chirag127/yt-hotkeys-userscript/issues
-// @downloadURL  https://github.com/chirag127/yt-hotkeys-userscript/raw/main/yt-hotkeys-userscript.user.js
-// @updateURL    https://github.com/chirag127/yt-hotkeys-userscript/raw/main/yt-hotkeys-userscript.user.js
-// @require      https://raw.githubusercontent.com/chirag127/yt-core-lib/main/yt-core-lib-1.2.0.js
+// @supportURL  https://github.com/chirag127/yt-hotkeys-userscript/issues
+// @downloadURL  https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js
+// @updateURL  https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js
+// @require      https://raw.githubusercontent.com/chirag127/userscripts/main/lib/yt-core/yt-core-lib-1.2.0.js
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
@@ -66,33 +67,50 @@
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
     if (node.isContentEditable) return true;
     if (node.getAttribute && node.getAttribute('contenteditable') === 'true') return true;
-    if (node.closest && node.closest('#contenteditable-root, ytd-commentbox')) return true;
+    if (node.closest && node.closest('[contenteditable]:not([contenteditable="false"]), #contenteditable-root, ytd-commentbox')) return true;
     return false;
+  }
+
+  function findFirst(selectors) {
+    for (var i = 0; i < selectors.length; i++) {
+      var candidates = document.querySelectorAll(selectors[i]);
+      for (var j = 0; j < candidates.length; j++) {
+        var el = candidates[j];
+        if (!el.disabled && el.getAttribute('aria-disabled') !== 'true') return el;
+      }
+    }
+    return null;
   }
 
   function clickFirst(selectors) {
-    for (var i = 0; i < selectors.length; i++) {
-      var el = document.querySelector(selectors[i]);
-      if (el && !el.disabled && el.getAttribute('aria-disabled') !== 'true') { el.click(); return true; }
-    }
-    return false;
+    var el = findFirst(selectors);
+    if (!el) return false;
+    el.click();
+    return true;
   }
 
   var CLICKS = {
-    like: ['like-button-view-model button', '#segmented-like-button button'],
-    dislike: ['dislike-button-view-model button', '#segmented-dislike-button button'],
+    like: ['like-button-view-model button', '#segmented-like-button button', 'ytd-segmented-like-dislike-button-renderer #like-button button', 'button[aria-label^="like" i]', 'button[aria-label^="I like this" i]'],
+    dislike: ['dislike-button-view-model button', '#segmented-dislike-button button', 'ytd-segmented-like-dislike-button-renderer #dislike-button button', 'button[aria-label^="dislike" i]', 'button[aria-label^="I dislike this" i]'],
     next: ['.ytp-next-button'],
     prev: ['.ytp-prev-button']
   };
 
   function run(id) {
-    if (id === 'likeNext') { clickFirst(CLICKS.like); setTimeout(function () { clickFirst(CLICKS.next); }, 350); return true; }
-    if (id === 'dislikeNext') { clickFirst(CLICKS.dislike); setTimeout(function () { clickFirst(CLICKS.next); }, 350); return true; }
+    if (id === 'likeNext' || id === 'dislikeNext') {
+      var reaction = findFirst(CLICKS[id === 'likeNext' ? 'like' : 'dislike']);
+      var next = findFirst(CLICKS.next);
+      if (!reaction && !next) return false;
+      // Combined actions ensure the reaction is set; never toggle an existing one off.
+      if (reaction && reaction.getAttribute('aria-pressed') !== 'true') reaction.click();
+      setTimeout(function () { clickFirst(CLICKS.next); }, 150);
+      return true;
+    }
     return clickFirst(CLICKS[id] || []);
   }
 
   function onKeyDown(e) {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || !Ytk.featureOn('hotkeys', true)) return;
     var cfgS = Ytk.settings();
     if (cfgS.hotkeyBlockTyping !== false && (isTyping(e.target) || isTyping(document.activeElement))) return;
     var combo = comboFromEvent(e);
@@ -103,9 +121,9 @@
       if (map[action.id] !== combo) continue;
       var canRepeat = action.repeatable && cfgS.hotkeyRepeatSeek !== false;
       if (e.repeat && !canRepeat) { e.preventDefault(); return; }
-      e.preventDefault();
       var ok = false;
       try { ok = run(action.id); } catch (err) { ok = false; }
+      if (ok) { e.preventDefault(); e.stopPropagation(); }
       if (Ytk.settings().hotkeyFeedback) Ytk.toast(action.label + (ok ? '' : ' — not available'));
       return;
     }
@@ -117,8 +135,6 @@
     enabled: Ytk.featureOn('hotkeys', true)
   };
   try { localStorage.setItem('ytk.hotkeys.boot', JSON.stringify(boot)); } catch (e) { /* ignore */ }
-
-  if (!boot.enabled) return;
 
   document.addEventListener('keydown', onKeyDown, true);
 
@@ -147,6 +163,10 @@
 
     Ytk.openSettings({
       actions: [
+        { label: 'Use legacy shortcuts (S D N P A X)', run: function () {
+            Ytk.saveSettings({ hkLike: 's', hkDislike: 'd', hkNext: 'n', hkPrev: 'p', hkLikeNext: 'a', hkDislikeNext: 'x' });
+            Ytk.toast('Legacy shortcuts applied');
+          } },
         { label: 'Reset all keys to defaults', run: function () {
             var patch = {};
             ACTIONS.forEach(function (a) { patch[a.key] = a.def; });
