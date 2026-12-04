@@ -1,60 +1,34 @@
+> Maintained in [chirag127/yt-hotkeys-userscript](https://github.com/chirag127/yt-hotkeys-userscript). [Install](https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js) · [Catalog](https://chirag127.github.io/userscripts/)
+
 # YT Hotkeys
 
-Six rebindable YouTube shortcuts. Draws nothing on the page, and is the **only** script in this
-collection that binds a `keydown` listener.
+Six rebindable reaction and navigation shortcuts for desktop and mobile YouTube.
 
-| Key | Action |
-|---|---|
-| `a` | Like |
-| `d` | Dislike |
-| `n` | Next video |
-| `p` | Previous video |
-| `Shift`+`a` | Like, then next |
-| `Shift`+`d` | Dislike, then next |
+| Action | Default | Legacy preset |
+|---|---|---|
+| Like | A | S |
+| Dislike | D | D |
+| Next video | N | N |
+| Previous video | P | P |
+| Like and next | Shift+A | A |
+| Dislike and next | Shift+D | X |
 
-## Install
+## Install and settings
 
-Read the [install guide](https://github.com/chirag127/userscript-install-guide), then:
+[Install YT Hotkeys](https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js) with ScriptCat, Tampermonkey, or Violentmonkey. Its versioned shared core is loaded automatically by `@require`.
 
-```
-https://github.com/chirag127/yt-hotkeys-userscript/raw/main/yt-hotkeys-userscript.user.js
-```
+Open **YT Hotkeys → Settings…** in your userscript manager. The popup provides six rebind controls, a legacy preset, reset to defaults, optional feedback, typing protection, and navigation-repeat settings. Settings persist through the shared core; storage and synchronization depend on your manager's configuration.
 
-Requires [`yt-core-lib`](https://github.com/chirag127/yt-core-lib), pulled in automatically with
-`@require` — you do not install it.
+Typing and composition are ignored by default. Reaction keys do not repeat. Combined actions preserve an already active reaction and advance after 150 ms; they can advance even when reaction controls are absent. An unavailable action does not consume the key. YouTube's built-in shortcuts can conflict with custom bindings.
 
-## Settings — script menu only
+## Consolidated shortcuts
 
-Click the ScriptCat icon → **YT Hotkeys**:
-
-| Entry | Does |
-|---|---|
-| `Rebind <action>…` (six entries) | set a new key for one action |
-| `Hotkeys: reset to defaults` | back to `a d n p Shift+a Shift+d` |
-| `Hotkeys: show all` | current bindings + YouTube's reserved keys |
-| `Hotkeys: toggle feedback toast` | the only optional page UI, off by default |
-
-Bindings live in shared storage (`ytk.hotkeys`), so ScriptCat's cloud sync carries them between
-browsers.
-
-## Rules this script follows
-
-- Never fires while typing (input, textarea, select, contenteditable, comment box).
-- Holding `n`/`p` repeats; holding `a`/`d` does not, because a like is a toggle.
-- `Shift+a` and `a` are distinct bindings — the matcher records modifiers.
-- Every rebind is checked for conflicts before it is saved.
-
-YouTube already uses `j k l f m c t i`, digits, arrows, space, `< > , .` and `Shift+n` / `Shift+p`.
-
-## Why it is its own repo
-
-It used to live inside `yt-toolkit-userscript`, where the keyboard was owned by a file that also
-drew a toolbar. Now there is exactly one owner. The shared plumbing (storage, settings, UI helpers)
-comes from `yt-core-lib` via `@require`, so nothing is duplicated.
-
-The file name `yt-hotkeys-userscript.user.js` is canonical: existing installs point their
-`@updateURL` here, so renaming it would silently stop their auto-update.
+Replaces `youtube-reaction-shortcuts`, `youtube-nav-shortcuts`, `youtube-dislike-shortcut`, `youtube-next-video-shortcut`, `youtube-prev-video-shortcut`, `youtube-like-and-next-shortcut`, and `youtube-dislike-and-next-shortcut`. Disable these old installations to avoid duplicate actions. Choose **Use legacy shortcuts (S D N P A X)** to retain their combined key layout.
 
 ## License
 
-MIT
+MIT. [Catalog and source provenance](https://github.com/chirag127/userscripts).
+
+## Hire me
+
+Chirag Singhal — building free, open APIs and tools. [chirag@oriz.in](mailto:chirag@oriz.in) · [GitHub](https://github.com/chirag127) · [LinkedIn](https://www.linkedin.com/in/chirag127/) · [X](https://x.com/singhal127) · [YouTube](https://www.youtube.com/@ChiragSinghal127) · [Instagram](https://www.instagram.com/chiragsinghal127/) · [Reddit](https://www.reddit.com/user/Far_Macaron_9910/) · [Buy me a coffee](https://buymeacoffee.com/chirag127)
