@@ -25,6 +25,22 @@ Typing and composition are ignored by default. Reaction keys do not repeat. Comb
 
 Replaces `youtube-reaction-shortcuts`, `youtube-nav-shortcuts`, `youtube-dislike-shortcut`, `youtube-next-video-shortcut`, `youtube-prev-video-shortcut`, `youtube-like-and-next-shortcut`, and `youtube-dislike-and-next-shortcut`. Disable these old installations to avoid duplicate actions. Choose **Use legacy shortcuts (S D N P A X)** to retain their combined key layout.
 
+## Development
+
+There is no package manager, build step or test suite. The script is plain JavaScript loaded by a userscript manager.
+
+- Syntax check: `node --check yt-hotkeys.user.js` (prints nothing and exits 0 when healthy).
+- Behavior must be checked by installing the script and using it on a real YouTube video.
+
+Configuration is stored as `hk*` keys (bindings) plus `hotkeys`, `hotkeyFeedback`, `hotkeyBlockTyping` and `hotkeyRepeatSeek`, through the shared `yt-core-lib` settings helpers. Opening any YouTube URL with `#ytk-settings` opens the settings popup.
+
+## Project layout
+
+- `yt-hotkeys.user.js`: the canonical userscript.
+- `yt-hotkeys-userscript.user.js`: a byte-identical copy of the canonical script.
+- `AGENTS.md`: agent instructions and contracts.
+- `okf/`: durable knowledge notes.
+
 ## License
 
 MIT. [Catalog and source provenance](https://github.com/chirag127/userscripts).
