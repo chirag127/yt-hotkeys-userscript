@@ -1,4 +1,4 @@
-> Maintained in [chirag127/yt-hotkeys-userscript](https://github.com/chirag127/yt-hotkeys-userscript). [Install](https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js) · [Catalog](https://chirag127.github.io/userscripts/)
+> Maintained in [chirag127/yt-hotkeys-userscript](https://github.com/chirag127/yt-hotkeys-userscript). [Install](https://raw.githubusercontent.com/chirag127/yt-hotkeys-userscript/main/yt-hotkeys.user.js) · [Catalog](https://userscripts.oriz.in/)
 
 # YT Hotkeys
 
@@ -37,7 +37,6 @@ Configuration is stored as `hk*` keys (bindings) plus `hotkeys`, `hotkeyFeedback
 ## Project layout
 
 - `yt-hotkeys.user.js`: the canonical userscript.
-- `yt-hotkeys-userscript.user.js`: a byte-identical copy of the canonical script.
 - `AGENTS.md`: agent instructions and contracts.
 - `okf/`: durable knowledge notes.
 
