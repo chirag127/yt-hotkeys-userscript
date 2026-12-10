@@ -1,35 +1,24 @@
-# AGENTS.md — yt-hotkeys-userscript
+# yt-hotkeys
 
-Read the collection [`AGENTS.md`](../AGENTS.md) and [`PLAN.md`](../PLAN.md) first.
+Read the collection [AGENTS.md](../../AGENTS.md) first.
 
-## What this is
+`yt-hotkeys.user.js` implements six rebindable player actions using the required shared `yt-core-lib`. Preserve the canonical filename and raw-main update/download URLs.
 
-The six rebindable shortcuts, extracted from the old all-in-one toolkit. It requires
-`yt-core-lib` for storage and UI helpers, so it contains **no InnerTube, AI or settings code**.
+## Contracts
 
-## Non-negotiables
+- Keep player-action shortcut ownership here rather than duplicating the same bindings in other toolkit scripts; duplicate handlers previously caused conflicting actions.
+- Draw nothing at load. Optional feedback toasts remain off by default.
+- Guard typing targets, including inputs, textareas, selects, contenteditable and comment boxes. Preserve the typing-protection setting and its safe default.
+- Repeat is per action: next/previous may repeat; like/dislike must not repeat because they toggle state.
+- Keep modifier order `ctrl`, `alt`, `shift`, `meta`, then the lowercase key. `shift+a` and `a` are distinct.
+- Refuse conflicting bindings when rebinding.
+- Keep one manager menu entry, `Settings…`, opening `Ytk.openSettings`. Reset and legacy-key actions belong in that popup.
+- Bindings are the `hk*` settings read through `Ytk.settings()` and saved through `Ytk.saveSettings()`, not a separate `ytk.hotkeys` record. Keep shared storage and settings helpers in the core.
 
-1. **This is the only script in the collection that binds a `keydown` listener.** If another script
-   needs a shortcut, the shortcut is added here. Two scripts binding the same key was a real
-   failure the user hit; do not reintroduce it.
-2. **Draw nothing at load.** The only optional page UI is the feedback toast, off by default.
-3. **Never fire while typing** — input, textarea, select, contenteditable, `#contenteditable-root`,
-   comment box.
-4. **`repeat` is per action**: allowed for next/previous, blocked for like/dislike because a like
-   is a toggle.
-5. **`Shift+a` and `a` are distinct bindings.** The combo string records modifiers in a fixed
-   order: `ctrl`, `alt`, `shift`, `meta`, then the lowercase key.
-6. **Conflict check on rebind.** Refuse a combo already bound to another action.
+## Verification
 
-## File name
+Run `node --check yt-hotkeys.user.js`. With separately authorized installation, verify Settings, rebinding conflicts, typing protection, modifier handling and held-key behavior on a real video. Syntax checks do not establish installed behavior.
 
-`yt-hotkeys-userscript.user.js` — canonical, because existing installs point their
-`@updateURL` at this path. Do not rename it; a rename silently stops auto-update for every
-existing install.
+## Why this file remains
 
-## Settings
-
-Everything is in the ScriptCat menu (`GM_registerMenuCommand`), one entry per action plus reset,
-show-all and the feedback toggle. No settings window, no in-page panel.
-
-Bindings live in `ytk.hotkeys` via the core, so ScriptCat cloud sync carries them.
+Shortcut ownership, modifier normalization and per-action repeat rules prevent duplicate actions and accidental account-state toggles while typing.
